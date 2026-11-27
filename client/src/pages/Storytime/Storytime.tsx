@@ -10,7 +10,7 @@ import readToMeButton from '../../assets/storytime/button-read-to-me.png'
 import pauseButton from '../../assets/storytime/button-pause.png'
 import previousButton from '../../assets/storytime/button-previous.png'
 import { getStorytimeStory, type GeneratedStory, type StorySpread } from '../../services/storytimeService'
-import { speak } from '../../services/voice'
+import { speak, pauseSpeaking, resumeSpeaking } from '../../services/voice'
 
 type TurnDirection = 'forward' | 'backward'
 type AudioState = 'idle' | 'playing' | 'paused'
@@ -218,25 +218,36 @@ export default function Storytime() {
     }, turnDuration)
   }
 
- const readCurrentSpread = async () => {
-  if (!canReadCurrentSpread || audioState === 'playing') return
+  const readCurrentSpread = async () => {
+    if (!canReadCurrentSpread || audioState === 'playing') return
 
-  setAudioState('playing')
+    if (audioState === 'paused') {
+      try {
+        await resumeSpeaking()
+        setAudioState('playing')
+      } catch (voiceError) {
+        console.error('Unable to resume Storytime voice:', voiceError)
+        setAudioState('idle')
+      }
 
-  try {
-    await speak(currentReadText)
-  } catch (voiceError) {
-    console.error('Storytime voice error:', voiceError)
-  } finally {
-    setAudioState('idle')
+      return
+    }
+
+    setAudioState('playing')
+
+    try {
+      await speak(currentReadText)
+    } catch (voiceError) {
+      console.error('Storytime voice error:', voiceError)
+    } finally {
+      setAudioState('idle')
+    }
   }
-}
 
   const pauseNarration = () => {
     if (audioState !== 'playing') return
 
-    audioRef.current?.pause()
-    window.speechSynthesis.pause()
+    pauseSpeaking()
     setAudioState('paused')
   }
 
@@ -248,141 +259,141 @@ export default function Storytime() {
             <div className="home__bg storytime__bg" style={{ backgroundImage: `url(${storyTimeBg})` }} aria-hidden />
 
             <div className="storytime__stage">
-            <Link className="storytime__exit" to="/home" aria-label="Go back to the playhouse">
-              <FaSignOutAlt aria-hidden />
-            </Link>
-            <div
-              className={`storytime__book${isTurning ? ` storytime__book--turning storytime__book--turning-${direction}` : ''}`}
-              aria-live="polite"
-            >
-              <img className="storytime__book-base" src={openBook} alt="" draggable={false} aria-hidden />
+              <Link className="storytime__exit" to="/home" aria-label="Go back to the playhouse">
+                <FaSignOutAlt aria-hidden />
+              </Link>
+              <div
+                className={`storytime__book${isTurning ? ` storytime__book--turning storytime__book--turning-${direction}` : ''}`}
+                aria-live="polite"
+              >
+                <img className="storytime__book-base" src={openBook} alt="" draggable={false} aria-hidden />
 
-              <div className="storytime__page storytime__page--left">
-                <StoryPageText title={title} spread={displayLeftSpread} />
-              </div>
-              <div className={`storytime__page storytime__page--right storytime__page--${displayRightSpread.imagePresentation ?? 'cover'}`}>
-                <StoryIllustration spread={displayRightSpread} />
-              </div>
-
-              {isTurning && direction === 'forward' && (
-                <div className="storytime__page storytime__page--left storytime__page-preview storytime__page-preview--forward">
-                  <StoryPageText title={title} spread={targetSpread} />
+                <div className="storytime__page storytime__page--left">
+                  <StoryPageText title={title} spread={displayLeftSpread} />
                 </div>
-              )}
-
-              {isTurning && direction === 'backward' && (
-                <div className={`storytime__page storytime__page--right storytime__page--${targetSpread.imagePresentation ?? 'cover'} storytime__page-preview storytime__page-preview--backward`}>
-                  <StoryIllustration spread={targetSpread} />
+                <div className={`storytime__page storytime__page--right storytime__page--${displayRightSpread.imagePresentation ?? 'cover'}`}>
+                  <StoryIllustration spread={displayRightSpread} />
                 </div>
-              )}
 
-              {statusMessage && (
-                <div className={`storytime__status${error ? ' storytime__status--error' : ''}`}>
-                  <p>{statusMessage}</p>
-                  {error && (
-                    <button type="button" onClick={() => loadStory()}>
-                      Retry
-                    </button>
-                  )}
-                  {isLoading && <span className="storytime__sparkle" aria-hidden />}
-                </div>
-              )}
+                {isTurning && direction === 'forward' && (
+                  <div className="storytime__page storytime__page--left storytime__page-preview storytime__page-preview--forward">
+                    <StoryPageText title={title} spread={targetSpread} />
+                  </div>
+                )}
 
-              {isTurning && (
-                <>
-                  <span className={`storytime__turn-shadow storytime__turn-shadow--${direction}`} aria-hidden />
-                  <div
-                    className={`storytime__turning-sheet storytime__turning-sheet--${direction}`}
-                    aria-hidden
-                  >
-                    <div className="storytime__turning-face storytime__turning-face--front">
-                      {direction === 'forward' ? (
-                        <StoryIllustration spread={activeSpread} />
-                      ) : (
-                        <StoryPageText title={title} spread={activeSpread} />
-                      )}
-                    </div>
-                    <div className="storytime__turning-face storytime__turning-face--back">
-                      {direction === 'forward' ? (
-                        <PageTurnBackContent spread={targetSpread} />
-                      ) : (
-                        <StoryIllustration spread={targetSpread} />
-                      )}
-                    </div>
-                    {direction === 'forward' && (
-                      <div className="storytime__turn-preview">
-                        <div className="storytime__turn-preview-copy">
-                          {(targetSpread.turnBackText ?? [targetSpread.leftText]).slice(0, 2).map((sentence) => (
-                            <span key={sentence}>{sentence}</span>
-                          ))}
-                        </div>
-                        {(targetSpread.turnBackImageUrl ?? targetSpread.rightImageUrl) && (
-                          <img
-                            className="storytime__turn-preview-graphic"
-                            src={targetSpread.turnBackImageUrl ?? targetSpread.rightImageUrl}
-                            alt=""
-                            draggable={false}
-                          />
+                {isTurning && direction === 'backward' && (
+                  <div className={`storytime__page storytime__page--right storytime__page--${targetSpread.imagePresentation ?? 'cover'} storytime__page-preview storytime__page-preview--backward`}>
+                    <StoryIllustration spread={targetSpread} />
+                  </div>
+                )}
+
+                {statusMessage && (
+                  <div className={`storytime__status${error ? ' storytime__status--error' : ''}`}>
+                    <p>{statusMessage}</p>
+                    {error && (
+                      <button type="button" onClick={() => loadStory()}>
+                        Retry
+                      </button>
+                    )}
+                    {isLoading && <span className="storytime__sparkle" aria-hidden />}
+                  </div>
+                )}
+
+                {isTurning && (
+                  <>
+                    <span className={`storytime__turn-shadow storytime__turn-shadow--${direction}`} aria-hidden />
+                    <div
+                      className={`storytime__turning-sheet storytime__turning-sheet--${direction}`}
+                      aria-hidden
+                    >
+                      <div className="storytime__turning-face storytime__turning-face--front">
+                        {direction === 'forward' ? (
+                          <StoryIllustration spread={activeSpread} />
+                        ) : (
+                          <StoryPageText title={title} spread={activeSpread} />
                         )}
                       </div>
-                    )}
-                  </div>
-                </>
-              )}
+                      <div className="storytime__turning-face storytime__turning-face--back">
+                        {direction === 'forward' ? (
+                          <PageTurnBackContent spread={targetSpread} />
+                        ) : (
+                          <StoryIllustration spread={targetSpread} />
+                        )}
+                      </div>
+                      {direction === 'forward' && (
+                        <div className="storytime__turn-preview">
+                          <div className="storytime__turn-preview-copy">
+                            {(targetSpread.turnBackText ?? [targetSpread.leftText]).slice(0, 2).map((sentence) => (
+                              <span key={sentence}>{sentence}</span>
+                            ))}
+                          </div>
+                          {(targetSpread.turnBackImageUrl ?? targetSpread.rightImageUrl) && (
+                            <img
+                              className="storytime__turn-preview-graphic"
+                              src={targetSpread.turnBackImageUrl ?? targetSpread.rightImageUrl}
+                              alt=""
+                              draggable={false}
+                            />
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
 
-              <span className="storytime__spine-shadow" aria-hidden />
-            </div>
+                <span className="storytime__spine-shadow" aria-hidden />
+              </div>
 
-            <div className="storytime__page-indicators" aria-label="Story pages">
-              {spreads.map((spread, index) => (
-                <span
-                  className={`storytime__dot${index === currentSpread ? ' storytime__dot--active' : ''}`}
-                  aria-label={`Page ${index + 1} of ${spreads.length}`}
-                  aria-current={index === currentSpread ? 'page' : undefined}
-                  key={spread.id}
-                />
-              ))}
-            </div>
+              <div className="storytime__page-indicators" aria-label="Story pages">
+                {spreads.map((spread, index) => (
+                  <span
+                    className={`storytime__dot${index === currentSpread ? ' storytime__dot--active' : ''}`}
+                    aria-label={`Page ${index + 1} of ${spreads.length}`}
+                    aria-current={index === currentSpread ? 'page' : undefined}
+                    key={spread.id}
+                  />
+                ))}
+              </div>
 
-            <div className="storytime__controls" aria-label="Storytime controls">
-              <button
-                type="button"
-                className="storytime__control storytime__control--previous"
-                onClick={() => turnToSpread(currentSpread - 1, 'backward')}
-                disabled={!canTurn || currentSpread === 0}
-                aria-label="Previous story page"
-              >
-                <img src={previousButton} alt="" draggable={false} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="storytime__control storytime__control--read"
-                onClick={readCurrentSpread}
-                disabled={!hasStory || !canReadCurrentSpread || audioState === 'playing'}
-                aria-label="Read this story page to me"
-              >
-                <img src={readToMeButton} alt="" draggable={false} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="storytime__control storytime__control--pause"
-                onClick={pauseNarration}
-                disabled={audioState !== 'playing'}
-                aria-label="Pause narration"
-                aria-pressed={audioState === 'paused'}
-              >
-                <img src={pauseButton} alt="" draggable={false} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="storytime__control storytime__control--next"
-                onClick={() => turnToSpread(currentSpread + 1, 'forward')}
-                disabled={!canTurn || currentSpread === spreads.length - 1}
-                aria-label="Next story page"
-              >
-                <img src={nextButton} alt="" draggable={false} aria-hidden />
-              </button>
-            </div>
+              <div className="storytime__controls" aria-label="Storytime controls">
+                <button
+                  type="button"
+                  className="storytime__control storytime__control--previous"
+                  onClick={() => turnToSpread(currentSpread - 1, 'backward')}
+                  disabled={!canTurn || currentSpread === 0}
+                  aria-label="Previous story page"
+                >
+                  <img src={previousButton} alt="" draggable={false} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="storytime__control storytime__control--read"
+                  onClick={readCurrentSpread}
+                  disabled={!hasStory || !canReadCurrentSpread || audioState === 'playing'}
+                  aria-label="Read this story page to me"
+                >
+                  <img src={readToMeButton} alt="" draggable={false} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="storytime__control storytime__control--pause"
+                  onClick={pauseNarration}
+                  disabled={audioState !== 'playing'}
+                  aria-label="Pause narration"
+                  aria-pressed={audioState === 'paused'}
+                >
+                  <img src={pauseButton} alt="" draggable={false} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="storytime__control storytime__control--next"
+                  onClick={() => turnToSpread(currentSpread + 1, 'forward')}
+                  disabled={!canTurn || currentSpread === spreads.length - 1}
+                  aria-label="Next story page"
+                >
+                  <img src={nextButton} alt="" draggable={false} aria-hidden />
+                </button>
+              </div>
             </div>
           </div>
         </div>

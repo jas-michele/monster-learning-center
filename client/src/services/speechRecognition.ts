@@ -31,7 +31,7 @@ class SpeechRecognitionService {
 
       // Prevent recognition.start() from being called twice
       if (this.isListening) {
-        console.log("Speech recognition is already listening.");
+      
         reject(new Error("Speech recognition is already listening."));
         return;
       }

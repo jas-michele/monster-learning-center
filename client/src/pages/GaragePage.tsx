@@ -75,7 +75,6 @@ export default function GaragePage() {
 
     setQuestion(response.nextQuestion);
 
-    console.log("Game Action:", response.action);
   }
 
   if (loading) {

@@ -18,8 +18,7 @@ export default function Achievements() {
         async function loadAchievements() {
             try {
                 const data = await getAchievements();
-
-                console.log(data);
+                
                 setAchievements(data);
             } catch (error) {
                 console.error(error);

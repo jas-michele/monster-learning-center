@@ -2,6 +2,7 @@ import { useState } from "react";
 import { loginUser, registerUser } from "../../services/authService";
 import { useNavigate } from "react-router-dom";
 import { FaEnvelope, FaLock, FaUser } from "react-icons/fa";
+import OnScreenKeyboard from "../../components/OnScreenKeyboard/OnScreenKeyboard";
 import "./Register.css";
 
 type AuthMode = "register" | "login";
@@ -18,6 +19,9 @@ const Register = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
+    const [activeField, setActiveField] = useState<
+        "firstName" | "lastName" | "email" | "password" | null
+    >(null);
     const isLogin = authMode === "login";
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,6 +29,15 @@ const Register = () => {
             ...formData,
             [e.target.name]: e.target.value,
         });
+    };
+
+    const handleKeyboardChange = (value: string) => {
+        if (!activeField) return;
+
+        setFormData((current) => ({
+            ...current,
+            [activeField]: value,
+        }));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -41,11 +54,10 @@ const Register = () => {
                 })
                 : await registerUser(formData);
 
-            console.log("API Response:", data);
 
             localStorage.setItem("token", data.token);
 
-            console.log("Stored token:", localStorage.getItem("token"));
+    
 
             navigate("/home");
 
@@ -64,7 +76,7 @@ const Register = () => {
 
 
     return (
-        <div className="register-page">
+       <div className={`register-page${activeField ? " register-page--keyboard-open" : ""}`}>
             <div className="register-scene-frame">
                 <div className="register-scene" />
 
@@ -79,6 +91,7 @@ const Register = () => {
                                         placeholder="First Name"
                                         value={formData.firstName}
                                         onChange={handleChange}
+                                        onFocus={() => setActiveField("firstName")}
                                     />
                                 </label>
 
@@ -89,6 +102,7 @@ const Register = () => {
                                         placeholder="Last Name"
                                         value={formData.lastName}
                                         onChange={handleChange}
+                                        onFocus={() => setActiveField("lastName")}
                                     />
                                 </label>
                             </>
@@ -101,6 +115,7 @@ const Register = () => {
                                 placeholder="Email Address"
                                 value={formData.email}
                                 onChange={handleChange}
+                                onFocus={() => setActiveField("email")}
                             />
                         </label>
 
@@ -112,6 +127,7 @@ const Register = () => {
                                 placeholder="Password"
                                 value={formData.password}
                                 onChange={handleChange}
+                                onFocus={() => setActiveField("password")}
                             />
                         </label>
 
@@ -130,6 +146,20 @@ const Register = () => {
                     {error && <p className="register-error">{error}</p>}
                 </main>
             </div>
+            {activeField && (
+                <OnScreenKeyboard
+                    value={formData[activeField]}
+                    onChange={handleKeyboardChange}
+                    onDone={() => setActiveField(null)}
+                    inputType={
+                        activeField === "email"
+                            ? "email"
+                            : activeField === "password"
+                                ? "password"
+                                : "text"
+                    }
+                />
+            )}
         </div>
     );
 };

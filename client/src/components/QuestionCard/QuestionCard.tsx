@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Question } from "../../types/conversation";
 import "./QuestionCard.css";
 
-import speechRecognitionService from "../../services/speechRecognition";
+import { recordAndTranscribe } from "../../services/audioTranscription";
 import { normalizeSpeech } from "../../utils/normalizeSpeech";
 
 
@@ -66,9 +66,7 @@ export default function QuestionCard({
         onClick={async () => {
           try {
             const transcript =
-              await speechRecognitionService.startListening(
-                setIsListening
-              );
+              await recordAndTranscribe(setIsListening);
 
             const normalizedAnswer = normalizeSpeech(
               transcript,

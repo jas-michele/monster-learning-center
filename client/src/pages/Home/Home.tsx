@@ -21,9 +21,8 @@ const Home: React.FC = () => {
 
         if (!token) return;
 
-        const data = await getHomeData(token);
+         await getHomeData(token);
 
-        console.log(data);
       } catch (error) {
         console.error(error);
       }

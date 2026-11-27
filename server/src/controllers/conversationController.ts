@@ -7,7 +7,6 @@ export async function startConversationController(
 ) {
 
 
-console.log("✅ startConversationController hit");
     try {
         const { childName } = req.body ?? {};
 
@@ -41,8 +40,7 @@ export async function respondController(req: Request, res: Response) {
             answer
         )
 
-        console.log(req.body);
-console.log(conversationState);
+  
 
         res.status(200).json(response);
 

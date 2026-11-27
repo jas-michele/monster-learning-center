@@ -29,16 +29,13 @@ export async function authenticate(
             })
         }
 
-        console.log("========== AUTH ==========");
-        console.log("Authorization:", authHeader);
-        console.log("Token:", token);
 
         const decoded = jwt.verify(
             token,
             JWT_SECRET
         ) as Express.UserPayload;
 
-        console.log("Decoded JWT", decoded);
+    
 
         req.user = decoded;
 

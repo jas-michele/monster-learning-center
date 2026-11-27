@@ -82,8 +82,7 @@ export function submitAnswer(
     childAnswer: string
 ): AnswerResult {
 
-    console.log("Category:", category);
-    console.log("Curriculum keys:", Object.keys(curriculum));
+   
     
     const categoryState = state[category];
     const categoryItems = curriculum[category];

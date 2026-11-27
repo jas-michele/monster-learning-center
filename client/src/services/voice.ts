@@ -84,3 +84,17 @@ export function stopSpeaking() {
 
   speechQueue = Promise.resolve();
 }
+
+export function pauseSpeaking() {
+  if (currentAudio && !currentAudio.paused) {
+    currentAudio.pause();
+  }
+}
+
+export function resumeSpeaking(): Promise<void> {
+  if (!currentAudio || !currentAudio.paused) {
+    return Promise.resolve();
+  }
+
+  return currentAudio.play();
+}

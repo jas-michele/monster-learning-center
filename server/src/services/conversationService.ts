@@ -100,8 +100,7 @@ export async function respondToAnswer(
             : category;
 
 
-    console.log("Current category:", category);
-    console.log("Next category:", nextCategory);
+    
   const nextQuestion =
     action === "start_race"
         ? null

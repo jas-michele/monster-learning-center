@@ -51,7 +51,7 @@ export default function MechanicAvatar({
       <span className="mechanic-guide__message-visible">{visibleMessage}</span>
     </span>
   )
-console.log("isSpeaking:", isSpeaking);
+
   return (
     <aside className="mechanic-guide" aria-label="Jax the mechanic">
       {onMessageClick ? (

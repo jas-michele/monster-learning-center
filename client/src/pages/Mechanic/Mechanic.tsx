@@ -65,7 +65,6 @@ export default function Mechanic() {
 
   async function loadConversation() {
 
-    console.log("loadConversation");
     try {
       const response = await startConversation();
 
@@ -217,7 +216,7 @@ export default function Mechanic() {
 
 
   function installNextTire() {
-    console.log("installNextTire called");
+  
     setInstalledTires((current) => {
       if (!current.frontLeft) {
         return { ...current, frontLeft: true };
