@@ -1,11 +1,15 @@
-import  sqlite3  from "sqlite3";
+import sqlite3 from "sqlite3";
 import { open } from "sqlite";
 import path from "node:path";
 import fs from "fs/promises";
 
-const dataDirectory = path.resolve(process.cwd(), "data");
-const databasePath= path.resolve(dataDirectory, "monster-learning.db");
+const dataDirectory = process.env.DATA_DIR
+    || path.resolve(process.cwd(), "data");
 
+const databasePath = path.resolve(
+    dataDirectory,
+    "monster-learning.db"
+);
 
 export async function connectDB() {
     await fs.mkdir(dataDirectory, { recursive: true });
@@ -15,13 +19,12 @@ export async function connectDB() {
         driver: sqlite3.Database,
     });
 
-const schema = await fs.readFile(
-    path.resolve(process.cwd(), "src/database/schema.sql"),
-    "utf8"
-);
+    const schema = await fs.readFile(
+        path.resolve(process.cwd(), "src/database/schema.sql"),
+        "utf8"
+    );
 
-await db.exec(schema);
+    await db.exec(schema);
 
-return db;
-
+    return db;
 }
