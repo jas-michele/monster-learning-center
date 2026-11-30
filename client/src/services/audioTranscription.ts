@@ -1,4 +1,6 @@
-const TRANSCRIBE_URL = "http://localhost:5001/api/transcribe";
+import { API_URL } from "./config";
+
+const TRANSCRIBE_URL = `${API_URL}/transcribe`;
 
 function getSupportedMimeType() {
   const types = [

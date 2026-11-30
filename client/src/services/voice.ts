@@ -1,3 +1,5 @@
+import { API_URL } from "./config";
+
 let currentAudio: HTMLAudioElement | null = null;
 let currentAudioUrl: string | null = null;
 
@@ -21,7 +23,7 @@ export function unlockAudio() {
 
 export function speak(text: string): Promise<void> {
   speechQueue = speechQueue.then(async () => {
-    const response = await fetch("http://localhost:5001/api/voice", {
+    const response = await fetch(`${API_URL}/voice`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

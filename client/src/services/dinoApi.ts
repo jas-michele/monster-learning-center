@@ -1,3 +1,5 @@
+import { API_URL } from "./config";
+
 export type DinoTopic =
   | "facts"
   | "habitat"
@@ -15,7 +17,7 @@ export async function getDinoFact(
   topic: DinoTopic
 ): Promise<DinoResponse> {
   const response = await fetch(
-    "http://localhost:5001/api/dino/ask",
+    `${API_URL}/dino/ask`,
     {
       method: "POST",
       headers: {
